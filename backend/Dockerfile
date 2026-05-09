@@ -13,9 +13,10 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
-RUN mkdir -p uploads results media
+RUN mkdir -p uploads results media data staticfiles
 RUN g++ -O2 -std=c++17 -I./libraries approxymationDenoiseALG2025.cpp -o approxymationDenoiseALG2025
+RUN chmod +x entrypoint.sh
 
 EXPOSE 5000
 
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:5000", "--workers", "2", "--timeout", "120"]
+ENTRYPOINT ["./entrypoint.sh"]

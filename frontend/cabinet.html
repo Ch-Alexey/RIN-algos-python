@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Личный кабинет — RIN-algos</title>
+    <link href="img/uranus_planet_icon_263077.ico" rel="shortcut icon" type="image/x-icon">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f0f2f5; color: #222; }
+
+        /* Header */
+        header {
+            background: #ffdd33;
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .header-logo img { width: 44px; height: 44px; border-radius: 6px; }
+        .header-logo span { font-size: 20px; font-weight: bold; color: #001447; }
+        .header-nav { display: flex; align-items: center; gap: 16px; }
+        .header-nav a { color: #001447; text-decoration: none; font-size: 14px; }
+        .header-nav a:hover { text-decoration: underline; }
+        .btn-logout {
+            background: #001447; color: #ffdd33;
+            border: none; padding: 7px 16px; border-radius: 6px;
+            font-size: 14px; font-weight: bold; cursor: pointer;
+        }
+        .btn-logout:hover { background: #002a8a; }
+
+        /* Layout */
+        .page { max-width: 960px; margin: 0 auto; padding: 32px 16px 60px; }
+
+        /* Cards */
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 28px 32px;
+            box-shadow: 0 2px 12px rgba(0,0,0,.07);
+            margin-bottom: 24px;
+        }
+        .card-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #001447;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #ffdd33;
+        }
+
+        /* Profile row */
+        .profile-row { display: flex; gap: 24px; flex-wrap: wrap; }
+        .avatar {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: #001447; color: #ffdd33;
+            font-size: 32px; font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .profile-info { flex: 1; min-width: 200px; }
+        .profile-info h2 { font-size: 22px; color: #001447; margin-bottom: 6px; }
+        .profile-info .meta { font-size: 13px; color: #777; margin-bottom: 4px; }
+        .profile-info .meta span { color: #333; font-weight: 500; }
+        .badge-admin {
+            display: inline-block;
+            background: #001447; color: #ffdd33;
+            font-size: 11px; font-weight: bold;
+            padding: 2px 8px; border-radius: 10px;
+            margin-left: 8px; vertical-align: middle;
+        }
+
+        /* Stats grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+        .stat-card {
+            background: #f7f8fc;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-number { font-size: 36px; font-weight: bold; color: #001447; }
+        .stat-label { font-size: 13px; color: #777; margin-top: 4px; }
+
+        /* Edit profile */
+        .form-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+        .form-group { flex: 1; min-width: 180px; }
+        .form-group label { display: block; font-size: 13px; color: #555; margin-bottom: 6px; }
+        .form-group input {
+            width: 100%; padding: 9px 12px; border: 1px solid #d0d0d0;
+            border-radius: 6px; font-size: 14px;
+        }
+        .form-group input:focus { outline: none; border-color: #ffdd33; box-shadow: 0 0 0 3px rgba(255,221,51,.3); }
+        .btn-save {
+            background: #001447; color: #ffdd33;
+            border: none; padding: 9px 20px; border-radius: 6px;
+            font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap;
+        }
+        .btn-save:hover { background: #002a8a; }
+        .btn-save:disabled { opacity: .6; cursor: not-allowed; }
+        .form-feedback { font-size: 13px; margin-top: 10px; display: none; }
+        .form-feedback.ok { color: #0a7; }
+        .form-feedback.err { color: #c00; }
+
+        /* History */
+        .history-empty { color: #888; font-style: italic; text-align: center; padding: 24px 0; }
+        .history-item {
+            display: flex; align-items: center; gap: 16px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .history-item:last-child { border-bottom: none; }
+        .history-thumb {
+            width: 72px; height: 72px; flex-shrink: 0;
+            border-radius: 8px; object-fit: cover;
+            border: 1px solid #e0e0e0;
+            background: #f5f5f5;
+        }
+        .thumb-placeholder {
+            width: 72px; height: 72px; flex-shrink: 0;
+            border-radius: 8px; background: #eee;
+            display: flex; align-items: center; justify-content: center;
+            color: #bbb; font-size: 28px;
+        }
+        .history-meta { flex: 1; min-width: 0; }
+        .history-filename {
+            font-weight: bold; color: #001447; font-size: 14px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .history-algo { font-size: 13px; color: #555; margin-top: 3px; }
+        .history-date { font-size: 12px; color: #aaa; margin-top: 2px; }
+        .btn-download {
+            background: #f5782f; color: #fff;
+            border: none; padding: 7px 14px; border-radius: 6px;
+            font-size: 13px; font-weight: bold; cursor: pointer;
+            white-space: nowrap; flex-shrink: 0;
+            text-decoration: none; display: inline-block;
+        }
+        .btn-download:hover { background: #d45e18; }
+
+        /* Password change */
+        .pw-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; align-items: flex-end; }
+        @media (max-width: 640px) { .pw-grid { grid-template-columns: 1fr; } }
+        .section-loading { text-align: center; padding: 32px; color: #aaa; }
+    </style>
+</head>
+<body>
+
+<header>
+    <a class="header-logo" href="/">
+        <img src="img/7eaf4702e4b911efa9478e56af3199ab_1.jpg" alt="RIN-algos">
+        <span>RIN-algos.ru</span>
+    </a>
+    <nav class="header-nav">
+        <a href="/">Главная</a>
+        <span id="header-username" style="font-size:14px;color:#001447;font-weight:bold;"></span>
+        <button class="btn-logout" onclick="logout()">Выйти</button>
+    </nav>
+</header>
+
+<div class="page">
+
+    <!-- Профиль -->
+    <div class="card">
+        <div class="card-title">Профиль</div>
+        <div id="profile-section" class="section-loading">Загрузка...</div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="card">
+        <div class="card-title">Статистика</div>
+        <div id="stats-section" class="section-loading">Загрузка...</div>
+    </div>
+
+    <!-- История -->
+    <div class="card">
+        <div class="card-title">История обработок</div>
+        <div id="history-section" class="section-loading">Загрузка...</div>
+    </div>
+
+    <!-- Настройки -->
+    <div class="card">
+        <div class="card-title">Настройки</div>
+
+        <!-- Email -->
+        <p style="font-size:14px;font-weight:bold;color:#333;margin-bottom:14px;">Изменить email</p>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="new-email">Новый email</label>
+                <input type="email" id="new-email" placeholder="example@mail.ru">
+            </div>
+            <button class="btn-save" onclick="saveEmail()">Сохранить</button>
+        </div>
+        <div class="form-feedback" id="email-feedback"></div>
+
+        <hr style="border:none;border-top:1px solid #eee;margin:28px 0;">
+
+        <!-- Пароль -->
+        <p style="font-size:14px;font-weight:bold;color:#333;margin-bottom:14px;">Изменить пароль</p>
+        <div class="pw-grid">
+            <div class="form-group">
+                <label for="old-pw">Текущий пароль</label>
+                <input type="password" id="old-pw">
+            </div>
+            <div class="form-group">
+                <label for="new-pw">Новый пароль</label>
+                <input type="password" id="new-pw">
+            </div>
+            <button class="btn-save" onclick="changePassword()">Изменить</button>
+        </div>
+        <div class="form-feedback" id="pw-feedback"></div>
+    </div>
+
+</div>
+
+<script>
+// ── JWT helpers ────────────────────────────────────────────────────────────
+
+async function apiFetch(url, options = {}) {
+    const token = localStorage.getItem('access_token');
+    const headers = { ...(options.headers || {}) };
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+
+    let resp = await fetch(url, { ...options, headers });
+
+    if (resp.status === 401) {
+        const refreshToken = localStorage.getItem('refresh_token');
+        if (!refreshToken) { redirectToLogin(); return null; }
+
+        const refreshResp = await fetch('/api/auth/refresh', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh: refreshToken }),
+        });
+        if (!refreshResp.ok) { redirectToLogin(); return null; }
+
+        const refreshData = await refreshResp.json();
+        localStorage.setItem('access_token', refreshData.access);
+        headers['Authorization'] = 'Bearer ' + refreshData.access;
+        resp = await fetch(url, { ...options, headers });
+    }
+    return resp;
+}
+
+function redirectToLogin() {
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    localStorage.removeItem('username');
+    window.location.href = '/login.html?next=/cabinet.html';
+}
+
+function logout() {
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    localStorage.removeItem('username');
+    window.location.href = '/login.html';
+}
+
+// ── Загрузка профиля ───────────────────────────────────────────────────────
+
+async function loadProfile() {
+    const resp = await apiFetch('/api/profile');
+    if (!resp || !resp.ok) return;
+    const p = await resp.json();
+
+    document.getElementById('header-username').textContent = p.username;
+    document.title = `${p.username} — Личный кабинет RIN-algos`;
+
+    const initials = p.username.slice(0, 2).toUpperCase();
+    document.getElementById('profile-section').innerHTML = `
+        <div class="profile-row">
+            <div class="avatar">${initials}</div>
+            <div class="profile-info">
+                <h2>${escHtml(p.username)} ${p.is_staff ? '<span class="badge-admin">Администратор</span>' : ''}</h2>
+                <p class="meta">📧 Email: <span>${escHtml(p.email || 'не указан')}</span></p>
+                <p class="meta">📅 Дата регистрации: <span>${p.date_joined}</span></p>
+                <p class="meta">🕐 Последний вход: <span>${p.last_login || 'нет данных'}</span></p>
+                ${p.is_staff ? '<p class="meta" style="margin-top:10px;"><a href="/admin/" style="color:#001447;font-weight:bold;">→ Перейти в админку</a></p>' : ''}
+            </div>
+        </div>
+    `;
+
+    // Заполнить поле email в настройках
+    document.getElementById('new-email').value = p.email || '';
+
+    // Статистика
+    document.getElementById('stats-section').innerHTML = `
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">${p.processing_count}</div>
+                <div class="stat-label">Обработок выполнено</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">${p.date_joined}</div>
+                <div class="stat-label">Дата регистрации</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">${p.last_processed || '—'}</div>
+                <div class="stat-label">Последняя обработка</div>
+            </div>
+        </div>
+    `;
+}
+
+// ── Загрузка истории ───────────────────────────────────────────────────────
+
+async function loadHistory() {
+    const resp = await apiFetch('/api/history');
+    if (!resp || !resp.ok) return;
+    const { history } = await resp.json();
+
+    const section = document.getElementById('history-section');
+    if (!history.length) {
+        section.innerHTML = '<p class="history-empty">История обработок пуста. Загрузите изображение на главной странице!</p>';
+        return;
+    }
+
+    section.innerHTML = history.map(item => `
+        <div class="history-item" id="item-${item.id}">
+            <div class="thumb-placeholder" id="thumb-${item.id}">🖼</div>
+            <div class="history-meta">
+                <div class="history-filename" title="${escHtml(item.original_filename)}">${escHtml(item.original_filename)}</div>
+                <div class="history-algo">Алгоритм: ${escHtml(item.algorithm_name)}</div>
+                <div class="history-date">${item.processed_at}</div>
+            </div>
+            <button class="btn-download" onclick="downloadResult('${escHtml(item.result_url)}', '${escHtml(item.result_filename)}')">
+                ⬇ Скачать
+            </button>
+        </div>
+    `).join('');
+
+    // Загружаем миниатюры асинхронно
+    for (const item of history) {
+        loadThumbnail(item.id, item.result_url);
+    }
+}
+
+async function loadThumbnail(id, url) {
+    try {
+        const resp = await apiFetch(url);
+        if (!resp || !resp.ok) return;
+        const blob = await resp.blob();
+        const objUrl = URL.createObjectURL(blob);
+        const placeholder = document.getElementById(`thumb-${id}`);
+        if (!placeholder) return;
+        const img = document.createElement('img');
+        img.className = 'history-thumb';
+        img.src = objUrl;
+        img.alt = 'результат';
+        placeholder.replaceWith(img);
+    } catch (_) {}
+}
+
+async function downloadResult(url, filename) {
+    const resp = await apiFetch(url);
+    if (!resp || !resp.ok) { alert('Не удалось получить файл'); return; }
+    const blob = await resp.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+}
+
+// ── Настройки ──────────────────────────────────────────────────────────────
+
+function showFeedback(id, msg, isOk) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = 'form-feedback ' + (isOk ? 'ok' : 'err');
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+
+async function saveEmail() {
+    const email = document.getElementById('new-email').value.trim();
+    const resp = await apiFetch('/api/profile/update', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+    });
+    if (!resp) return;
+    const data = await resp.json();
+    if (resp.ok) {
+        showFeedback('email-feedback', '✓ Email обновлён', true);
+    } else {
+        showFeedback('email-feedback', data.error || 'Ошибка', false);
+    }
+}
+
+async function changePassword() {
+    const oldPw = document.getElementById('old-pw').value;
+    const newPw = document.getElementById('new-pw').value;
+    if (!oldPw || !newPw) { showFeedback('pw-feedback', 'Заполните оба поля', false); return; }
+
+    const resp = await apiFetch('/api/profile/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ old_password: oldPw, new_password: newPw }),
+    });
+    if (!resp) return;
+    const data = await resp.json();
+    if (resp.ok) {
+        showFeedback('pw-feedback', '✓ Пароль изменён. Войдите заново.', true);
+        document.getElementById('old-pw').value = '';
+        document.getElementById('new-pw').value = '';
+        setTimeout(logout, 2500);
+    } else {
+        showFeedback('pw-feedback', data.error || 'Ошибка', false);
+    }
+}
+
+function escHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+// ── Инициализация ──────────────────────────────────────────────────────────
+
+if (!localStorage.getItem('access_token')) {
+    redirectToLogin();
+} else {
+    loadProfile();
+    loadHistory();
+}
+</script>
+</body>
+</html>

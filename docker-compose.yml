@@ -8,16 +8,23 @@ services:
     volumes:
       - ./backend/uploads:/app/uploads
       - ./backend/results:/app/results
+      - ./backend/data:/app/data
+      - static_volume:/app/staticfiles
     expose:
       - "5000"
 
-  frontend:
+  gateway:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: rin-algos-frontend
+      context: .
+      dockerfile: gateway/Dockerfile
+    container_name: rin-algos-gateway
     restart: unless-stopped
     ports:
       - "8080:80"
     depends_on:
       - backend
+    volumes:
+      - static_volume:/staticfiles
+
+volumes:
+  static_volume:

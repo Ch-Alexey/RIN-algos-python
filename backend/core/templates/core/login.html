@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход — RIN-algos</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; }
+        header {
+            background: #ffdd33;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        header a { color: #001447; text-decoration: none; font-weight: bold; font-size: 18px; }
+        .container {
+            max-width: 420px;
+            margin: 60px auto;
+            background: #fff;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        }
+        h1 { color: #001447; margin-bottom: 24px; font-size: 24px; }
+        label { display: block; margin-bottom: 6px; color: #333; font-size: 14px; }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+        input[type="text"]:focus, input[type="password"]:focus {
+            outline: none;
+            border-color: #ffdd33;
+            box-shadow: 0 0 0 2px rgba(255,221,51,0.4);
+        }
+        button[type="submit"] {
+            width: 100%;
+            background: #001447;
+            color: #ffdd33;
+            border: none;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button[type="submit"]:hover { background: #002080; }
+        .error {
+            background: #ffeaea;
+            border: 1px solid #f88;
+            color: #c00;
+            padding: 10px 14px;
+            border-radius: 4px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+        .links { margin-top: 20px; text-align: center; font-size: 14px; color: #555; }
+        .links a { color: #001447; text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/">RIN-algos.ru</a>
+        <span style="color:#001447; font-size:14px;">Система шумоподавления изображений</span>
+    </header>
+    <div class="container">
+        <h1>Вход в систему</h1>
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <label for="id_username">Имя пользователя</label>
+            <input type="text" id="id_username" name="username" autofocus required>
+            <label for="id_password">Пароль</label>
+            <input type="password" id="id_password" name="password" required>
+            <button type="submit">Войти</button>
+        </form>
+        <div class="links">
+            Нет аккаунта? <a href="/register/">Зарегистрироваться</a>
+        </div>
+    </div>
+</body>
+</html>
