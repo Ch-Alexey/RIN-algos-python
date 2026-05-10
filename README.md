@@ -12,7 +12,7 @@
 | Backend | Python 3.12, Django 5.2, Gunicorn |
 | Авторизация | JWT (PyJWT) — access + refresh токены |
 | База данных | SQLite (через Django ORM) |
-| Статика | WhiteNoise (раздача Django admin static) |
+| Статика | Nginx (раздача Django admin static через shared volume) |
 | Frontend | Vanilla HTML/CSS/JavaScript |
 | Веб-сервер | Nginx 1.27 |
 | Оркестрация | Docker Compose |
@@ -83,6 +83,9 @@
 ```bash
 git clone <repo-url>
 cd RIN-algos-python
+
+cp .env.example .env
+# Открыть .env и задать DJANGO_SECRET_KEY
 
 docker compose up --build
 ```
