@@ -249,6 +249,8 @@ def process_image(request):
         )
     except subprocess.CalledProcessError as exc:
         return HttpResponse(f'C++ program failed: {exc.stderr}', status=500)
+    except OSError as exc:
+        return HttpResponse(f'C++ program failed: {exc}', status=500)
 
     if not output_path.exists():
         return HttpResponse(f'Output file was not created at: {output_path}', status=500)

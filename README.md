@@ -110,6 +110,23 @@ docker exec -it rin-algos-backend python manage.py migrate
 
 ---
 
+## Тестирование
+
+Тесты запускаются без Docker, напрямую через Django.
+
+```bash
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+DJANGO_SECRET_KEY=test-key DJANGO_DEBUG=True ALLOWED_HOSTS=localhost \
+  python manage.py test --verbosity=2
+```
+
+CI запускается автоматически при каждом пуше в `main` и при открытии Pull Request (GitHub Actions). Помимо тестов, CI проверяет сборку обоих Docker-образов.
+
+---
+
 ## API
 
 Полная документация — в файле [DOCS.md](DOCS.md).
